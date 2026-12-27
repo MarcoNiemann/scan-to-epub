@@ -80,7 +80,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--ocr-backend",
         choices=["tesseract", "easyocr", "auto"],
-        default=DEFAULT_OCR_BACKEND,
+        default=None,
         help=(
             "OCR backend to use. 'tesseract' is the default, 'easyocr' is "
             "optional, and 'auto' lets Docling choose based on the environment."
@@ -152,6 +152,9 @@ def main() -> None:
         ocr_languages = _parse_ocr_languages(args.ocr_languages)
     except ValueError as exc:
         parser.error(str(exc))
+
+    if args.ocr_backend is None:
+        args.ocr_backend = "auto" if ocr_languages == "auto" else DEFAULT_OCR_BACKEND
 
     if args.ocr_backend == "auto" and ocr_languages not in (None, "auto"):
         parser.error("--ocr-backend auto does not accept explicit --ocr-language values")
