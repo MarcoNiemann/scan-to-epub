@@ -1,3 +1,4 @@
+import html
 import os
 import threading
 from collections.abc import Callable
@@ -375,9 +376,10 @@ def combine_pages(
         result = result_map.get(image_file.name)
         if result is None or not result.markdown_text:
             continue
-        parts.append(f"{result.markdown_text}")
+        source_name = html.escape(image_file.name).replace("--", "-&#45;")
+        parts.append(f"<!-- Source: {source_name} -->\n\n{result.markdown_text}")
 
-    combined = "".join(parts)
+    combined = "\n\n---\n\n".join(parts)
     output_file = output_dir / output_filename
     output_file.write_text(combined, encoding="utf-8")
     return output_file
